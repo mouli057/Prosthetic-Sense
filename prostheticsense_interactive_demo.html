@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProstheticSense - Predictive Socket Fit Monitoring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f8fafc; --surface:#fff; --text:#0f172a; --muted:#475569;
+      --border:#e2e8f0; --teal:#0f766e; --teal-light:#ccfbf1;
+      --blue:#0284c7; --amber:#d97706; --amber-light:#fef3c7;
+      --red:#dc2626; --red-light:#fee2e2; --radius:12px;
+      --shadow:0 4px 16px rgba(15,23,42,.06);
+    }
+    * { box-sizing:border-box; margin:0; padding:0 }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); line-height:1.6 }
+    .container { width:100%; max-width:1080px; margin:auto; padding:0 1.25rem }
+    header { background:var(--surface); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:20 }
+    .nav { display:flex; justify-content:space-between; align-items:center; padding:1rem 0; gap:1rem; flex-wrap:wrap }
+    .logo { font-weight:800; font-size:1.2rem; color:var(--teal); text-decoration:none }
+    .nav-links { display:flex; gap:1rem; flex-wrap:wrap }
+    .nav-links a { text-decoration:none; color:var(--muted); font-size:.9rem; font-weight:500 }
+    .nav-links a:hover { color:var(--teal) }
+    section { padding:3rem 0 }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow) }
+    h1,h2,h3 { line-height:1.25; letter-spacing:-.02em }
+    h2 { font-size:1.65rem; margin-bottom:.5rem }
+    .section-desc { color:var(--muted); margin-bottom:1.5rem; max-width:720px }
+    .hero { background:linear-gradient(135deg,#0f172a 0%,#0f766e 100%); color:#fff; padding:4rem 0 3.5rem }
+    .badge { display:inline-block; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28); padding:.3rem .75rem; border-radius:999px; font-size:.8rem; font-weight:600; margin-bottom:1rem }
+    .hero h1 { font-size:clamp(1.9rem,4vw,2.75rem); margin-bottom:1rem; max-width:820px }
+    .hero p { color:#e2e8f0; max-width:720px; font-size:1.05rem; margin-bottom:1.75rem }
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem; margin-bottom:1.5rem }
+    .stat-box { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); border-radius:var(--radius); padding:1.15rem }
+    .stat-box .num { font-size:1.75rem; font-weight:800 }
+    .stat-box .label { font-size:.85rem; color:#cbd5e1 }
+    .disclaimer { font-size:.85rem; background:rgba(15,23,42,.45); border-left:3px solid #fbbf24; padding:.75rem 1rem; border-radius:6px; color:#f8fafc; max-width:760px }
+    .controls { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:1.25rem }
+    button { background:var(--teal); color:#fff; border:none; padding:.55rem 1rem; border-radius:8px; font-weight:600; font-size:.9rem; cursor:pointer }
+    button.secondary { background:#e2e8f0; color:var(--text) }
+    input[type="range"] { flex:1; min-width:160px; accent-color:var(--teal); cursor:pointer }
+    select { width:100%; padding:.6rem .75rem; border-radius:8px; border:1px solid var(--border); font-size:.95rem; font-family:inherit; background:#fff }
+    .zones-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:.85rem; margin-bottom:1.25rem }
+    @media (max-width:600px) { .zones-grid { grid-template-columns:repeat(2,1fr) } }
+    .zone-tile { border-radius:10px; padding:1.1rem .75rem; text-align:center; cursor:pointer; border:2px solid transparent; transition:.15s; color:#0f172a }
+    .zone-tile:hover { transform:translateY(-2px) }
+    .zone-tile.selected { border-color:#0f172a }
+    .zone-tile .z-name { font-weight:700; font-size:.95rem }
+    .zone-tile .z-val { font-size:1.25rem; font-weight:800; margin:.2rem 0 }
+    .zone-tile .z-sub { font-size:.75rem; opacity:.85 }
+    .status-banner { padding:.9rem 1rem; border-radius:8px; font-size:.95rem; font-weight:500; border-left:4px solid var(--teal); background:var(--teal-light); color:#134e4a }
+    .status-banner.amber { border-left-color:var(--amber); background:var(--amber-light); color:#78350f }
+    .status-banner.red { border-left-color:var(--red); background:var(--red-light); color:#7f1d1d }
+    .chart-wrap { width:100%; overflow-x:auto; margin-bottom:1rem }
+    svg#gaitChart { width:100%; min-width:560px; height:auto; display:block }
+    .legend { display:flex; gap:1.25rem; flex-wrap:wrap; font-size:.85rem; color:var(--muted); margin-top:.5rem }
+    .legend span { display:inline-flex; align-items:center; gap:.4rem }
+    .dot { width:12px; height:12px; border-radius:3px; display:inline-block }
+    .triage-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; margin-bottom:1.25rem }
+    .field label { display:block; font-size:.85rem; font-weight:600; color:var(--muted); margin-bottom:.35rem }
+    .route-result { border-radius:10px; padding:1.25rem; border:1px solid var(--border) }
+    .sub-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:.85rem; margin-bottom:1.25rem }
+    .sub-card { background:#f1f5f9; border:2px solid transparent; border-radius:10px; padding:1rem; cursor:pointer }
+    .sub-card.active { background:var(--surface); border-color:var(--teal); box-shadow:var(--shadow) }
+    .sub-card .code { font-weight:800; color:var(--teal) }
+    .sub-card .title { font-size:.85rem; color:var(--muted); margin-top:.2rem }
+    .sub-detail { background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:1.25rem }
+    .timeline-track { position:relative; height:36px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin:1rem 0 }
+    .window-bar { position:absolute; top:0; bottom:0; left:50%; width:33.33%; background:repeating-linear-gradient(45deg,#0f766e,#0f766e 8px,#14b8a6 8px,#14b8a6 16px); opacity:.9 }
+    .marker { position:absolute; top:-4px; bottom:-4px; width:4px; background:#0f172a }
+    .timeline-labels { display:flex; justify-content:space-between; font-size:.8rem; color:var(--muted); font-weight:500 }
+    footer { text-align:center; padding:2rem 1rem 3rem; color:var(--muted); font-size:.85rem; border-top:1px solid var(--border); margin-top:2rem }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#top" class="logo">ProstheticSense</a>
+      <nav class="nav-links">
+        <a href="#heatmap">Pressure Array</a>
+        <a href="#gait">Gait Trend</a>
+        <a href="#triage">Clinician Triage</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#forecast">Forecast</a>
+      </nav>
+    </div>
+  </header>
+
+  <section id="top" class="hero">
+    <div class="container">
+      <span class="badge">Patent-Filed Architecture - Interactive Demo</span>
+      <h1>Predictive Remote Prosthetic Socket Fit Monitoring &amp; Phantom Limb Pain Management</h1>
+      <p>Growing children outgrow prosthetic sockets every 6-12 months. Traditional clinic-visit-only care detects fit deterioration only during scheduled appointments. <strong>ProstheticSense</strong> fuses in-socket pressure sensing with smartphone gait tracking to catch developing fit issues early between visits.</p>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="num">60-150 days</div><div class="label">Prior-art clinic-visit-only latency (98-day sim avg)</div></div>
+        <div class="stat-box"><div class="num">1-3 sessions</div><div class="label">ProstheticSense detection (~7-14 days, 9-day sim avg)</div></div>
+        <div class="stat-box"><div class="num">~14% load</div><div class="label">Mandatory clinician review via tiered triage (vs. 100%)</div></div>
+      </div>
+      <div class="disclaimer"><strong>Note:</strong> All charts, pressure readings, and routing outputs below use <em>simulated data</em> modeled from the filed patent specification.</div>
+    </div>
+  </section>
+
+  <section id="heatmap">
+    <div class="container">
+      <h2>1. 8-Zone In-Socket Pressure Heatmap (FDSSA)</h2>
+      <p class="section-desc">Step through sessions <strong>S1</strong> to <strong>S12</strong> to watch a developing pressure hotspot emerge at <strong>Zone 5</strong> starting at session S7. Click any zone to inspect its simulated kPa reading.</p>
+      <div class="card">
+        <div class="controls">
+          <button id="prevSession" class="secondary" type="button">&#8592; Prev</button>
+          <input id="sessionSlider" type="range" min="1" max="12" value="1" aria-label="Select session S1 to S12">
+          <button id="nextSession" type="button">Next &#8594;</button>
+          <strong id="sessionLabel" style="min-width:90px;text-align:right">Session S1</strong>
+        </div>
+        <div id="zonesGrid" class="zones-grid"></div>
+        <div id="zoneDetail" class="status-banner" style="margin-bottom:.75rem">Click any zone (Z1-Z8) above to inspect its simulated kPa reading.</div>
+        <div id="heatmapAlert" class="status-banner"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gait">
+    <div class="container">
+      <h2>2. Rolling-Baseline Gait Trend Chart (KGDIE + AFFLE)</h2>
+      <p class="section-desc">The child's smartphone camera extracts gait metrics normalized to a personal baseline of <strong>100</strong>. Drag the slider across 20 sessions to see when the inner "Monitor" and outer "Adjust Now" alerts fire.</p>
+      <div class="card">
+        <div class="controls">
+          <label for="gaitSlider"><strong>Highlight Session:</strong></label>
+          <input id="gaitSlider" type="range" min="1" max="20" value="15">
+          <strong id="gaitSessionLabel" style="min-width:90px;text-align:right">Session 15</strong>
+        </div>
+        <div class="chart-wrap"><svg id="gaitChart" viewBox="0 0 760 300" aria-label="Rolling baseline gait deviation chart"></svg></div>
+        <div id="gaitStatus" class="status-banner amber"></div>
+        <div class="legend">
+          <span><i class="dot" style="background:#ccfbf1;border:1px solid #0f766e"></i>Normal Band (&le;108)</span>
+          <span><i class="dot" style="background:#fef3c7;border:1px solid #d97706"></i>Monitor Band (108-116)</span>
+          <span><i class="dot" style="background:#fee2e2;border:1px solid #dc2626"></i>Adjust Now Band (&gt;116)</span>
+          <span><i class="dot" style="background:#0f172a"></i>Session Signal</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="triage">
+    <div class="container">
+      <h2>3. Tiered Clinician Triage Simulator (CLSRA)</h2>
+      <p class="section-desc">Toggle the inputs below to see how CLSRA routes sessions between caregiver guidance, mandatory clinician review, and urgent escalation.</p>
+      <div class="card">
+        <div class="triage-grid">
+          <div class="field"><label for="tConfidence">AFFLE Confidence</label><select id="tConfidence"><option value="high">High Confidence</option><option value="low">Low Confidence</option></select></div>
+          <div class="field"><label for="tSeverity">Finding Severity</label><select id="tSeverity"><option value="low">Low Severity</option><option value="high">High Severity</option></select></div>
+          <div class="field"><label for="tPattern">Pattern History</label><select id="tPattern"><option value="repeat">Repeat Pattern (Previously Approved)</option><option value="first">First Occurrence for Child</option></select></div>
+          <div class="field"><label for="tSafety">Safety Escalation Flag</label><select id="tSafety"><option value="none">None</option><option value="skin">Broken-Skin Risk Pressure</option><option value="pain">Caregiver-Reported Pain</option></select></div>
+        </div>
+        <div id="routeResult" class="route-result"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <div class="container">
+      <h2>4. System Architecture (6 Subsystems + ELCR)</h2>
+      <p class="section-desc">Click any subsystem card to view a plain-language summary of what it does and how it cooperates with the rest of ProstheticSense.</p>
+      <div class="card">
+        <div id="subGrid" class="sub-grid"></div>
+        <div id="subDetail" class="sub-detail"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="forecast">
+    <div class="container">
+      <h2>5. Socket-Replacement Forecast Window (FGTFE)</h2>
+      <p class="section-desc">By combining adjustment-frequency trends with pediatric growth-velocity curves, FGTFE outputs a <strong>6-10 week replacement window</strong> over a 12-week horizon rather than a single brittle date.</p>
+      <div class="card">
+        <div class="controls">
+          <label for="weekSlider"><strong>Inspect Week:</strong></label>
+          <input id="weekSlider" type="range" min="0" max="12" value="7">
+          <strong id="weekLabel" style="min-width:75px;text-align:right">Week 7</strong>
+        </div>
+        <div class="timeline-track"><div class="window-bar" title="Forecast replacement window: Weeks 6-10"></div><div id="weekMarker" class="marker" style="left:58.33%"></div></div>
+        <div class="timeline-labels"><span>Week 0 (Baseline)</span><span>Week 3</span><span>Week 6</span><span>Week 9</span><span>Week 12</span></div>
+        <div id="forecastStatus" class="status-banner" style="margin-top:1.25rem"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer><div class="container"><strong>ProstheticSense</strong> - Predictive Remote Prosthetic Socket Fit Monitoring &amp; Phantom Limb Pain Management.</div></footer>
+
+  <script>
+    const zoneNames=['Z1 - Distal End','Z2 - Medial Wall','Z3 - Lateral Wall','Z4 - Patellar Tendon','Z5 - Posterior-Medial','Z6 - Tibial Crest','Z7 - Anterior Distal','Z8 - Proximal Rim'];
+    const pressureData=[
+      [42,38,40,35,39,36,33,30],[40,44,41,36,45,37,34,32],[41,42,40,38,47,38,35,38],[39,38,39,37,46,39,34,36],
+      [36,43,37,35,41,44,42,33],[40,39,41,36,42,43,38,39],[40,39,44,38,56,42,37,36],[39,42,41,40,62,41,36,37],
+      [38,40,43,37,68,40,41,35],[40,44,42,36,75,42,39,38],[41,42,39,35,82,41,37,36],[42,43,40,38,89,40,35,34]
+    ];
+    let currentSession=1, selectedZoneIdx=4;
+    const zonesGrid=document.getElementById('zonesGrid'), sessionSlider=document.getElementById('sessionSlider');
+    const sessionLabel=document.getElementById('sessionLabel'), zoneDetail=document.getElementById('zoneDetail'), heatmapAlert=document.getElementById('heatmapAlert');
+    function getPressureColor(val){ return val>=72?'#fca5a5':val>=54?'#fcd34d':'#99f6e4' }
+    function renderHeatmap(){
+      const readings=pressureData[currentSession-1];
+      sessionLabel.textContent=`Session S${currentSession}`; sessionSlider.value=currentSession; zonesGrid.innerHTML='';
+      readings.forEach((val,idx)=>{
+        const tile=document.createElement('div'); tile.className='zone-tile'+(idx===selectedZoneIdx?' selected':''); tile.style.background=getPressureColor(val);
+        tile.innerHTML=`<div class="z-name">Z${idx+1}</div><div class="z-val">${val} kPa</div><div class="z-sub">${val>=72?'High':val>=54?'Rising':'Normal'}</div>`;
+        tile.addEventListener('click',()=>{selectedZoneIdx=idx;renderHeatmap()}); zonesGrid.appendChild(tile);
+      });
+      const zVal=readings[selectedZoneIdx];
+      zoneDetail.textContent=`Selected: ${zoneNames[selectedZoneIdx]} - ${zVal} kPa in Session S${currentSession}.`;
+      zoneDetail.className='status-banner '+(zVal>=72?'red':zVal>=54?'amber':'');
+      const z5=readings[4];
+      if(currentSession>=10){heatmapAlert.className='status-banner red';heatmapAlert.textContent=`AFFLE Alert: Persistent hotspot localized at Zone 5 (${z5} kPa). Escalated for clinician review via CLSRA.`}
+      else if(currentSession>=7){heatmapAlert.className='status-banner amber';heatmapAlert.textContent=`AFFLE Early Warning: Zone 5 pressure rising (${z5} kPa). Monitoring trend across successive sessions.`}
+      else{heatmapAlert.className='status-banner';heatmapAlert.textContent='All 8 socket zones are within the normal simulated baseline range.'}
+    }
+    sessionSlider.addEventListener('input',e=>{currentSession=Number(e.target.value);renderHeatmap()});
+    document.getElementById('prevSession').addEventListener('click',()=>{if(currentSession>1){currentSession--;renderHeatmap()}});
+    document.getElementById('nextSession').addEventListener('click',()=>{if(currentSession<12){currentSession++;renderHeatmap()}});
+    renderHeatmap();
+
+    const gaitSignals=[102.2,99.3,99.8,100.5,98.7,99.9,100.0,97.2,101.4,100.9,100.8,103.2,106.1,106.7,108.6,108.7,113.5,114.6,116.5,115.6];
+    const gaitSvg=document.getElementById('gaitChart'), gaitSlider=document.getElementById('gaitSlider'), gaitSessionLabel=document.getElementById('gaitSessionLabel'), gaitStatus=document.getElementById('gaitStatus');
+    function renderGaitChart(){
+      const selected=Number(gaitSlider.value), W=760,H=300,padL=55,padR=25,padT=20,padB=40,plotW=W-padL-padR,plotH=H-padT-padB,minY=90,maxY=126;
+      gaitSessionLabel.textContent=`Session ${selected}`;
+      const xPos=i=>padL+(i/19)*plotW,yPos=v=>padT+((maxY-v)/(maxY-minY))*plotH;
+      const y116=yPos(116),y108=yPos(108),y100=yPos(100),yMin=yPos(minY);
+      const pathPoints=gaitSignals.map((v,i)=>`${xPos(i)},${yPos(v)}`).join(' ');
+      let html=`<rect x="${padL}" y="${padT}" width="${plotW}" height="${y116-padT}" fill="#fee2e2"/><rect x="${padL}" y="${y116}" width="${plotW}" height="${y108-y116}" fill="#fef3c7"/><rect x="${padL}" y="${y108}" width="${plotW}" height="${yMin-y108}" fill="#ccfbf1"/>
+        <line x1="${padL}" y1="${y100}" x2="${W-padR}" y2="${y100}" stroke="#475569" stroke-dasharray="6 4" stroke-width="1.5"/>
+        <text x="${padL-8}" y="${y100+4}" text-anchor="end" font-size="11" fill="#334155">100</text><text x="${padL-8}" y="${y108+4}" text-anchor="end" font-size="11" fill="#b45309">108</text><text x="${padL-8}" y="${y116+4}" text-anchor="end" font-size="11" fill="#b91c1c">116</text>
+        <line x1="${xPos(14)}" y1="${padT}" x2="${xPos(14)}" y2="${yMin}" stroke="#d97706" stroke-dasharray="3 3"/><text x="${xPos(14)}" y="${padT+14}" text-anchor="middle" font-size="11" font-weight="600" fill="#92400e">Monitor (S15)</text>
+        <line x1="${xPos(18)}" y1="${padT}" x2="${xPos(18)}" y2="${yMin}" stroke="#dc2626" stroke-dasharray="3 3"/><text x="${xPos(18)}" y="${padT+14}" text-anchor="middle" font-size="11" font-weight="600" fill="#991b1b">Adjust Now (S19)</text>
+        <polyline fill="none" stroke="#0f172a" stroke-width="2.5" points="${pathPoints}"/>`;
+      gaitSignals.forEach((v,i)=>{const isSel=i===selected-1;html+=`<circle cx="${xPos(i)}" cy="${yPos(v)}" r="${isSel?7:3.5}" fill="${isSel?'#0284c7':'#0f172a'}" stroke="#fff" stroke-width="${isSel?2:0}"/>`});
+      [1,5,10,15,20].forEach(s=>{html+=`<text x="${xPos(s-1)}" y="${H-12}" text-anchor="middle" font-size="11" fill="#475569">S${s}</text>`});
+      gaitSvg.innerHTML=html;
+      const selVal=gaitSignals[selected-1];
+      if(selVal>116){gaitStatus.className='status-banner red';gaitStatus.textContent=`Session ${selected}: Signal ${selVal.toFixed(1)} - Exceeds outer band (>116). "Adjust Now" recommendation fires.`}
+      else if(selVal>=108){gaitStatus.className='status-banner amber';gaitStatus.textContent=`Session ${selected}: Signal ${selVal.toFixed(1)} - In inner band (108-116). Early "Monitor" alert fires.`}
+      else{gaitStatus.className='status-banner';gaitStatus.textContent=`Session ${selected}: Signal ${selVal.toFixed(1)} - Within child's normal rolling-baseline band (&le;108).`}
+    }
+    gaitSlider.addEventListener('input',renderGaitChart); renderGaitChart();
+
+    const tConfidence=document.getElementById('tConfidence'),tSeverity=document.getElementById('tSeverity'),tPattern=document.getElementById('tPattern'),tSafety=document.getElementById('tSafety'),routeResult=document.getElementById('routeResult');
+    function updateTriage(){
+      const conf=tConfidence.value,sev=tSeverity.value,pat=tPattern.value,safety=tSafety.value;
+      if(safety!=='none'){
+        routeResult.style.background='#fee2e2';routeResult.style.borderColor='#dc2626';
+        routeResult.innerHTML=`<h3 style="color:#991b1b">Route: Urgent Clinician Escalation</h3><p style="color:#7f1d1d">Because a safety flag (${safety==='skin'?'broken-skin risk pressure':'caregiver-reported pain'}) is active, CLSRA bypasses home-adjustment advice and routes directly to an in-person escalation queue.</p>`;
+      }else if(conf==='low'||sev==='high'||pat==='first'){
+        routeResult.style.background='#fef3c7';routeResult.style.borderColor='#d97706';
+        routeResult.innerHTML=`<h3 style="color:#92400e">Route: Mandatory Clinician Review Queue (~14% of sessions)</h3><p style="color:#78350f">Queued for remote clinician review before presenting any adjustment recommendation to the caregiver.</p>`;
+      }else{
+        routeResult.style.background='#ccfbf1';routeResult.style.borderColor='#0f766e';
+        routeResult.innerHTML=`<h3 style="color:#134e4a">Route: Caregiver Guidance + Async Clinician Sign-Off</h3><p style="color:#115e59">High-confidence, low-severity repeat pattern. Logged for asynchronous clinician sign-off.</p>`;
+      }
+    }
+    [tConfidence,tSeverity,tPattern,tSafety].forEach(el=>el.addEventListener('change',updateTriage)); updateTriage();
+
+    const subsystems=[
+      {code:'FDSSA',title:'Force-Distributed Socket Sensing Array',desc:'An 8-12 zone force-sensitive resistor (FSR) sock paired with a BLE microcontroller (for example, ESP32 or Nano 33 BLE). Samples in-socket pressure roughly every 100 ms to capture objective, per-zone load data.'},
+      {code:'KGDIE',title:'Kinematic Gait Deviation Inference Engine',desc:'Uses a standard smartphone camera and pose estimation to compute stride symmetry, stance duration, cadence variability, and hip/pelvic drop angle as a time series.'},
+      {code:'AFFLE',title:'Adaptive Fit-Fusion Localization Engine',desc:'Cross-references gait deviations against pressure readings from the same session. Applies rolling-window trend detection to trigger Monitor or Adjust Now alerts and localize hotspots.'},
+      {code:'CLSRA',title:'Clinician-in-the-Loop Secure Review',desc:'A tiered triage architecture that reduces mandatory clinician review load from 100% to approximately 14%, while escalating risky or first-occurrence cases.'},
+      {code:'FGTFE',title:'Federated Growth-Trajectory Forecasting',desc:'Combines individual adjustment-frequency trends with pediatric growth-velocity curves to forecast socket-replacement windows with confidence intervals.'},
+      {code:'CMNM',title:'Cortical Mirror Neurofeedback Module',desc:'Reuses the smartphone camera and pose landmarks to deliver mirror visual feedback for phantom limb pain coping support.'},
+      {code:'ELCR',title:'Encrypted Longitudinal Care Record',desc:'A FHIR-aligned unified record linking gait metrics, pressure readings, alerts, clinician notes, growth measurements, and pain logs with role-scoped access.'}
+    ];
+    let activeSub=0; const subGrid=document.getElementById('subGrid'),subDetail=document.getElementById('subDetail');
+    function renderSubsystems(){
+      subGrid.innerHTML='';
+      subsystems.forEach((s,idx)=>{
+        const card=document.createElement('div');card.className='sub-card'+(idx===activeSub?' active':'');card.innerHTML=`<div class="code">${s.code}</div><div class="title">${s.title}</div>`;
+        card.addEventListener('click',()=>{activeSub=idx;renderSubsystems()});subGrid.appendChild(card);
+      });
+      const current=subsystems[activeSub];subDetail.innerHTML=`<h3 style="color:var(--teal);margin-bottom:.35rem">${current.code} - ${current.title}</h3><p>${current.desc}</p>`;
+    }
+    renderSubsystems();
+
+    const weekSlider=document.getElementById('weekSlider'),weekLabel=document.getElementById('weekLabel'),weekMarker=document.getElementById('weekMarker'),forecastStatus=document.getElementById('forecastStatus');
+    function updateForecast(){
+      const w=Number(weekSlider.value);weekLabel.textContent=`Week ${w}`;weekMarker.style.left=`${w/12*100}%`;
+      if(w>=6&&w<=10){forecastStatus.className='status-banner amber';forecastStatus.textContent=`Week ${w}: Inside the simulated 6-10 week replacement forecast window. Clinics and NGOs can batch-order socket materials and schedule fittings proactively.`}
+      else if(w>10){forecastStatus.className='status-banner red';forecastStatus.textContent=`Week ${w}: Past the upper bound of the 6-10 week forecast window. High likelihood a full socket replacement is needed.`}
+      else{forecastStatus.className='status-banner';forecastStatus.textContent=`Week ${w}: Before the projected replacement window (Weeks 6-10). Continue routine home monitoring sessions.`}
+    }
+    weekSlider.addEventListener('input',updateForecast);updateForecast();
+  </script>
+</body>
+</html>
